@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Distribution / packaging
+*.egg-info/
+dist/
+build/
+
+# Generated install scripts
+install_dependencies.bat
+install_dependencies.sh
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# QGIS
+*.qgs~
+*.qgz~
+
+# Temporary files
+*.tmp
+*.log
+*.bak
+
+# Test data
+test_data/
+output/
+downloads/
+
+# User-specific
+*.user
+.env
+
+# Claude Code
+.claude/

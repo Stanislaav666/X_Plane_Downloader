@@ -1,0 +1,6 @@
+numpy>=1.20.0,<2.3
+bezier>=2021.2.12
+rich>=10.0.0
+fiona>=1.8.0
+Pillow>=9.0.0
+git+https://github.com/X-Plane/xplane_airports.git
