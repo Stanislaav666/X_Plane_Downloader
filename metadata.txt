@@ -5,7 +5,7 @@ qgisMaximumVersion=3.99
 description=Download and convert X-Plane airport data from the X-Plane Gateway to GIS formats (Shapefiles, GeoJSON, etc.). Automatically installs required Python dependencies.
 version=1.0.0
 author=StaniG
-email=your.email@example.com
+email=stanislaav@gmail.com
 
 about=Download and convert X-Plane airport data directly into QGIS-compatible formats. Enter an ICAO code (e.g., EHAM, KJFK) to automatically download and convert airport features including runways, taxiways, boundaries, paint markings, lighting, signs, windsocks, and startup locations. The plugin features automatic dependency installation with both automatic and manual installation options. First-time users will be prompted to install required Python packages (numpy, bezier, rich, fiona, xplane_airports). Note: Git must be installed for the xplane_airports package. See README for detailed installation instructions and troubleshooting.
 
@@ -18,9 +18,9 @@ changelog=1.0.0 - Initial release
 
 tags=aviation,x-plane,airport,gateway,converter,download,shapefile,geojson,flight,simulation
 
-homepage=https://github.com/yourusername/x-plane-downloader
-repository=https://github.com/yourusername/x-plane-downloader
-tracker=https://github.com/yourusername/x-plane-downloader/issues
+homepage=https://github.com/Stanislaav666/X_Plane_Downloader
+repository=https://github.com/Stanislaav666/X_Plane_Downloader
+tracker=https://github.com/Stanislaav666/X_Plane_Downloader/issues
 
 icon=icon.png
 category=Vector

@@ -1,180 +1,103 @@
-# X-Plane Downloader Plugin for QGIS
+# X-Plane Downloader — QGIS Plugin
 
-Download and convert X-Plane airport data directly into QGIS-compatible formats (Shapefiles, GeoJSON, etc.).
+A QGIS plugin that downloads airport scenery data from the [X-Plane Gateway](https://gateway.x-plane.com/) and converts it into standard GIS layers you can explore, style, and analyse inside QGIS.
 
-## Features
+![QGIS 3.0+](https://img.shields.io/badge/QGIS-3.0%2B-green)
+![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)
+![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue)
 
-- 🛫 Download airport data from X-Plane Gateway using ICAO codes
-- 🗺️ Convert X-Plane airport data to GIS formats
-- 📦 Export multiple feature types:
-  - Runways
-  - Boundaries
-  - Taxiways/Pavements
-  - Linear features (paint markings, lighting)
-  - Signs
-  - Windsocks
-  - Startup locations
-- 🎨 Automatically add layers to QGIS with proper organization
-- 🔧 Built-in dependency installer
+## What it does
+
+Enter any ICAO airport code (e.g. `EHAM`, `KJFK`, `EDDF`) and the plugin will:
+
+1. **Download** the recommended scenery pack from the X-Plane Gateway API
+2. **Parse** the apt.dat format — runways, taxiways, boundaries, bezier curves, signs, and more
+3. **Export** each feature type to a GIS format of your choice (Shapefile, GeoJSON, GeoPackage, …)
+4. **Load** the layers into QGIS, organised in a layer group named after the airport
+5. **Render airport signs** as PNG images and show them as map tips when you hover over sign features
+
+### Supported feature types
+
+| Feature | Geometry | Description |
+|---|---|---|
+| Runways | LineString | Runway centrelines with surface type, width, markings, lighting |
+| Boundaries | Polygon | Airport boundary polygons |
+| Pavements | Polygon | Taxiway and apron surfaces |
+| Linear features | LineString | Painted markings and edge lighting with line type classification |
+| Signs | Point | Taxi signs — with rendered sign images on hover |
+| Windsocks | Point | Windsock locations |
+| Startup locations | Point | Gate and parking positions |
+
+### Sign rendering
+
+The plugin parses X-Plane's sign markup (e.g. `{@Y}A{@@}{@R}07L-25R`) and renders each sign as a pixel-accurate PNG showing the actual colour scheme and layout — yellow direction signs, red mandatory hold signs, black location signs, and so on. Hovering over a sign feature in QGIS displays the rendered image as a map tip.
 
 ## Installation
 
-### Method 1: QGIS Plugin Manager (Recommended)
+### From GitHub (recommended)
 
-1. Open QGIS
-2. Go to **Plugins** → **Manage and Install Plugins**
-3. Search for "X-Plane Downloader"
-4. Click **Install Plugin**
-5. When prompted, allow the plugin to install required Python packages
-6. **Restart QGIS** after installation
+1. Download the [latest release](https://github.com/Stanislaav666/x_plane_downloader/releases) ZIP or clone this repository
+2. Copy the `x_plane_downloader` folder to your QGIS plugins directory:
+   - **Windows:** `%APPDATA%\QGIS\QGIS3\profiles\default\python\plugins\`
+   - **macOS:** `~/Library/Application Support/QGIS/QGIS3/profiles/default/python/plugins/`
+   - **Linux:** `~/.local/share/QGIS/QGIS3/profiles/default/python/plugins/`
+3. Restart QGIS and enable the plugin in **Plugins → Manage and Install Plugins → Installed**
 
-### Method 2: Manual Installation
+### Dependencies
 
-1. Download the plugin ZIP file
-2. Extract to your QGIS plugins directory:
-   - **Windows**: `C:\Users\<YourUsername>\AppData\Roaming\QGIS\QGIS3\profiles\default\python\plugins\`
-   - **macOS**: `~/Library/Application Support/QGIS/QGIS3/profiles/default/python/plugins/`
-   - **Linux**: `~/.local/share/QGIS/QGIS3/profiles/default/python/plugins/`
-3. Restart QGIS
-4. Enable the plugin in **Plugins** → **Manage and Install Plugins**
+On first launch the plugin checks for missing Python packages and offers to install them automatically:
 
-## Dependencies
-
-The plugin requires the following Python packages:
-
-- `numpy` (>=1.20.0, <2.3)
+- `numpy` (≥1.20, <2.3)
 - `bezier`
 - `rich`
 - `fiona`
-- `xplane_airports` (requires Git)
+- `Pillow`
+- [`xplane_airports`](https://github.com/X-Plane/xplane_airports) (requires [Git](https://git-scm.com/) to be installed)
 
-### Automatic Installation
-
-On first use, the plugin will automatically detect missing dependencies and offer to install them. You have two options:
-
-**Option 1: Auto Install (Recommended)**
-- Click "Auto Install" when prompted
-- Wait for installation to complete
-- Restart QGIS
-
-**Option 2: Manual Install**
-- Click "Manual Install" to generate an installation script
-- Close QGIS
-- Run the generated `install_dependencies.bat` (Windows) script
-- Restart QGIS
-
-### Manual Dependency Installation
-
-If automatic installation fails, you can install dependencies manually:
-
-#### Windows
-
-```cmd
-# Open Command Prompt as Administrator
-cd "C:\Program Files\QGIS 3.44.0\bin"
-
-# For xplane_airports, Git must be installed first
-# Download Git from: https://git-scm.com/
-
-# Add Git to PATH
-set "PATH=C:\Program Files\Git\cmd;%PATH%"
-
-# Install all dependencies
-python-qgis.bat -m pip install numpy>=1.20.0,<2.3 bezier rich fiona
-python-qgis.bat -m pip install git+https://github.com/X-Plane/xplane_airports.git
-```
-
-#### macOS/Linux
-
-```bash
-# Navigate to QGIS Python directory
-cd /Applications/QGIS.app/Contents/MacOS/bin  # macOS
-# or
-cd /usr/bin  # Linux
-
-# Install dependencies
-python3 -m pip install numpy>=1.20.0 bezier rich fiona
-python3 -m pip install git+https://github.com/X-Plane/xplane_airports.git
-```
+If auto-install doesn't work, see [INSTALL.md](INSTALL.md) for manual installation steps.
 
 ## Usage
 
-1. Click the **X-Plane Downloader** toolbar button or go to **Plugins** → **X-Plane Downloader**
-2. Enter an ICAO airport code (e.g., "EHAM", "KJFK", "EDDF")
-3. Select which features to download:
-   - ✅ Runways
-   - ✅ Boundaries
-   - ✅ Paint Markings
-   - ✅ Lighting
-   - ✅ Signs
-   - ✅ Windsocks
-   - ✅ Startup Locations
-4. Choose output directory
-5. Optionally enable "Add to QGIS" to automatically load layers
-6. Click **OK** to download and convert
+1. Click the **X-Plane Downloader** toolbar button (or **Plugins → X-Plane Downloader**)
+2. Enter an ICAO code — e.g. `EHAM`
+3. Tick the features you want to export
+4. Click **OK**
+5. Layers are added to a new `EHAM` group in the layer panel
+6. Enable **Map Tips** (View → Map Tips) and hover over a sign to see the rendered sign image
 
-## Troubleshooting
+## Export formats
 
-### "No module named 'xplane_airports'"
+| Format | Extension | Multi-layer |
+|---|---|---|
+| ESRI Shapefile | `.shp` | No |
+| GeoJSON | `.geojson` | No |
+| GeoJSON Seq | `.geojsonl` | No |
+| GeoPackage | `.gpkg` | Yes |
+| FlatGeobuf | `.fgb` | No |
+| GML | `.gml` | No |
+| SQLite | `.sqlite` | Yes |
 
-**Cause**: Git is not installed or not in PATH
+## How it works
 
-**Solution**:
-1. Install Git from [https://git-scm.com/](https://git-scm.com/)
-2. Restart QGIS
-3. Reload the plugin
-4. Choose "Auto Install" or run the manual installation script
+The heavy lifting is done by three modules:
 
-### "Failed to download airport data"
-
-**Cause**: Invalid ICAO code or airport not in X-Plane Gateway
-
-**Solution**:
-- Verify the ICAO code is correct (4 letters)
-- Check [X-Plane Gateway](https://gateway.x-plane.com/) to see if the airport exists
-- Some small airports may not be available
-
-### Dependencies installation fails
-
-**Solution**:
-1. Close QGIS completely
-2. Open Command Prompt/Terminal as Administrator
-3. Run the manual installation commands (see above)
-4. Restart QGIS
-
-### Plugin doesn't appear after installation
-
-**Solution**:
-1. Check if the plugin is enabled: **Plugins** → **Manage and Install Plugins** → **Installed**
-2. Look for any error messages in: **Plugins** → **Python Console** → Check log
-3. Try reinstalling the plugin
-4. Make sure QGIS is updated to the latest version
+- **`apt_converter.py`** — parses the X-Plane `apt.dat` format into typed Python dataclasses (`Runway`, `Sign`, `LinearFeature`, …) and exports them via Fiona. Handles bezier curve interpolation for taxiway geometry.
+- **`sign_renderer.py`** — renders X-Plane sign markup to PNG images using Pillow, reproducing the FAA/ICAO colour coding (yellow, red, black, white backgrounds with arrows and separators).
+- **`sign_xml_generator.py`** — generates Presagis Creator-compatible XML for each sign (useful for 3D sign generation workflows).
 
 ## Requirements
 
-- QGIS 3.0 or higher
-- Internet connection (for downloading airport data)
-- Git (for installing xplane_airports dependency)
+- QGIS 3.0+
+- Python 3.9+
+- Internet connection (to reach the X-Plane Gateway API)
+- Git (for installing the `xplane_airports` dependency)
 
 ## Credits
 
-- Built on [xplane_airports](https://github.com/X-Plane/xplane_airports) by X-Plane
-- Uses [xplane_apt_convert](https://github.com/catsr/xplane_apt_convert) for data conversion
+- Airport data provided by the [X-Plane Gateway](https://gateway.x-plane.com/)
+- [`xplane_airports`](https://github.com/X-Plane/xplane_airports) library by Laminar Research / X-Plane
+- Inspired by [`xplane_apt_convert`](https://github.com/catsr/xplane_apt_convert)
 
 ## License
 
-[Your License Here]
-
-## Support
-
-For issues, questions, or feature requests:
-- GitHub Issues: [Your Repository URL]
-- Email: [Your Email]
-
-## Changelog
-
-### Version 1.0
-- Initial release
-- Basic airport data download and conversion
-- Automatic dependency installation
-- Support for multiple export formats
+This project is licensed under the GNU General Public License v3.0 — see [LICENSE](LICENSE) for details.
